@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#140c33">
+<title>TOEIC 单词雨</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+  <canvas id="stars"></canvas>
+
+  <!-- ========== 开始页 ========== -->
+  <section id="screen-start" class="screen active">
+    <div class="start-inner">
+      <div class="logo-orb"><span>T</span></div>
+      <h1 class="title">TOEIC<br><span>单词雨</span></h1>
+      <p class="sub">收录 <b id="wordCount">0</b> 个 TOEIC 核心词汇</p>
+
+      <div class="panel">
+        <div class="label">下落速度</div>
+        <div class="speed-group" id="speedGroup">
+          <button data-speed="0"><i>🐢</i><b>慢速</b></button>
+          <button data-speed="1"><i>🐇</i><b>中速</b></button>
+          <button data-speed="2"><i>🐆</i><b>快速</b></button>
+          <button data-speed="3"><i>🚀</i><b>极速</b></button>
+        </div>
+
+        <div class="label">游戏时长</div>
+        <div class="seg" id="durGroup">
+          <button data-dur="0">⏱ 1 分钟</button>
+          <button data-dur="1">⏱ 3 分钟</button>
+          <button data-dur="2">⏱ 5 分钟</button>
+        </div>
+
+        <div class="label">发音方式</div>
+        <div class="seg" id="voiceGroup">
+          <button data-voice="auto">自动</button>
+          <button data-voice="system">系统语音</button>
+          <button data-voice="online">在线真人</button>
+        </div>
+        <button id="btnTest" class="btn-ghost">🔊 测试发音</button>
+      </div>
+
+      <button id="btnStart" class="btn-primary">开始游戏</button>
+      <div class="home-row">
+        <div class="best">🏆 最高分 <b id="bestScore">0</b></div>
+        <button class="book-btn" id="btnBook">📕 错题本 <b id="wrongBookCount">0</b> ›</button>
+      </div>
+      <p class="tip">点击正确的中文释义，让它飞上去击碎英文单词！</p>
+    </div>
+  </section>
+
+  <!-- ========== 错题本 ========== -->
+  <section id="screen-book" class="screen">
+    <header class="page-head">
+      <button class="head-btn" id="btnBookBack">‹ 返回</button>
+      <h2>📕 错题本 <small id="bookCount">0</small></h2>
+      <button class="head-btn danger" id="btnBookClear">清空</button>
+    </header>
+    <p class="tip book-tip">答错的单词会自动收录；游戏中连续答对 2 次即自动移出</p>
+    <div class="result-scroll">
+      <ul class="word-list" id="bookList"></ul>
+    </div>
+    <div class="result-actions single">
+      <button class="btn-primary" id="btnBookPlay">🎯 用错题玩一局</button>
+    </div>
+  </section>
+
+  <!-- ========== 游戏页 ========== -->
+  <section id="screen-game" class="screen">
+    <header class="hud">
+      <button class="quit" id="btnQuit" aria-label="退出">✕</button>
+      <div class="hud-item"><small>得分</small><b id="score">0</b></div>
+      <div class="timer" id="timerBox">
+        <svg viewBox="0 0 64 64">
+          <circle cx="32" cy="32" r="28" class="track"/>
+          <circle cx="32" cy="32" r="28" class="bar" id="timerBar"/>
+        </svg>
+        <span id="time">1:00</span>
+      </div>
+      <div class="hud-item"><small>连击</small><b id="combo">0</b></div>
+      <div class="hud-item"><small>正确</small><b id="hits">0/0</b></div>
+    </header>
+    <div class="mode-tag" id="modeTag">📕 错题模式</div>
+    <div class="field" id="field">
+      <div class="ground"></div>
+    </div>
+    <div class="options">
+      <button class="opt opt-a" id="opt0"></button>
+      <button class="opt opt-b" id="opt1"></button>
+    </div>
+  </section>
+
+  <!-- ========== 结果页 ========== -->
+  <section id="screen-result" class="screen">
+    <div class="result-scroll">
+      <div id="banner" class="banner"></div>
+      <div class="acc-ring">
+        <svg viewBox="0 0 120 120">
+          <circle cx="60" cy="60" r="52" class="track"/>
+          <circle cx="60" cy="60" r="52" class="bar" id="accBar"/>
+        </svg>
+        <div class="acc-text"><b id="accNum">0</b><small>%</small><span>正确率</span></div>
+      </div>
+      <div class="stats">
+        <div><b id="rCorrect">0</b><small>答对</small></div>
+        <div><b id="rTotal">0</b><small>总词数</small></div>
+        <div><b id="rScore">0</b><small>得分</small></div>
+        <div><b id="rCombo">0</b><small>最高连击</small></div>
+      </div>
+
+      <h3 class="list-title wrong-title" id="wrongTitle">❌ 需要重点复习</h3>
+      <ul class="word-list" id="wrongList"></ul>
+
+      <h3 class="list-title right-title" id="rightTitle">✅ 答对的单词</h3>
+      <ul class="word-list" id="rightList"></ul>
+      <p class="tip center">点击单词听发音，点击例句旁的 🔊 听整句</p>
+    </div>
+    <div class="result-actions">
+      <button class="btn-ghost" id="btnHome">返回首页</button>
+      <button class="btn-primary" id="btnAgain">再来一局</button>
+    </div>
+  </section>
+
+  <div id="overlay" class="overlay"></div>
+</div>
+<canvas id="fx"></canvas>
+
+<script src="words/w1.js"></script>
+<script src="words/w2.js"></script>
+<script src="words/w3.js"></script>
+<script src="words/w4.js"></script>
+<script src="words/w5.js"></script>
+<script src="words/w6.js"></script>
+<script src="words/w7.js"></script>
+<script src="dict.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
